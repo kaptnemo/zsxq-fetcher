@@ -1,5 +1,25 @@
 {
   "_comment": "从浏览器开发者工具中获取以下 Cookie 值",
   "zsxq_access_token": "你的 access_token",
-  "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+  "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+  "tag_priority": {
+    "_default": [],
+    "28888114545551": [
+      "会议纪要",
+      "调研纪要",
+      "财联社",
+      "红宝书",
+      "路透彭博/港美/外网快讯",
+      "音频电话会议-行业",
+      "音频电话会议-个股",
+      "复盘数据/市场情绪",
+      "海外深度研报",
+      "研报-个股",
+      "研报-行业",
+      "图片",
+      "研报-宏观&策略",
+      "宏观深度",
+      "数据库"
+    ]
+  }
 }

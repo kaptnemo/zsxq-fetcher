@@ -46,6 +46,9 @@ python scripts/zsxq_fetcher.py
 | 📝 导出 Markdown | `python scripts/zsxq_fetcher.py --format markdown` |
 | 🔄 增量同步 | `python scripts/zsxq_fetcher.py --incremental` |
 | 📎 下载附件 | `python scripts/zsxq_fetcher.py --download-files` |
+| 🏷️ 按标签抓取 | `python scripts/zsxq_fetcher.py -g "星辰财经" --tag 财联社`（取该标签下最新 20 条） |
+
+Markdown 会按标签自动分类到 `md/<标签>/`。分类规则在 `scripts/config.json` 的 `tag_priority` 里按 group 配置（key 用 group_id 或星球名称），只有列表里的标签才会建目录，按列表顺序匹配；不在列表里的标签和完全没有标签的帖子，统一放 `md/_未分类/`。
 
 ---
 

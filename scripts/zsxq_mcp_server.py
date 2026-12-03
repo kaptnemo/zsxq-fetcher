@@ -15,7 +15,7 @@ ZSXQ MCP Server — 让 AI 直接读取知识星球内容。
 }
 """
 
-import os, sys, json, asyncio, base64
+import os, sys, json, asyncio, base64, tempfile
 from pathlib import Path
 
 # ═══ Playwright ═══
@@ -37,13 +37,52 @@ _playwright = None
 
 
 def _find_chrome():
+    """Return a Chromium executable path, or None to use Playwright's default."""
     import glob as _glob
-    base = os.path.join(os.environ.get("LOCALAPPDATA", os.path.expanduser("~")), "ms-playwright")
-    candidates = _glob.glob(os.path.join(base, "chromium-*", "chrome-win*", "chrome.exe"))
+    import shutil
+
+    for env in ("CHROME_PATH", "PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH"):
+        path = os.environ.get(env)
+        if path and os.path.exists(path):
+            return path
+
+    bases = [
+        os.environ.get("PLAYWRIGHT_BROWSERS_PATH"),
+        os.path.join(os.environ.get("LOCALAPPDATA", os.path.expanduser("~")), "ms-playwright"),
+        os.path.join(os.path.expanduser("~"), ".cache", "ms-playwright"),
+        os.path.join(os.path.expanduser("~"), "Library", "Caches", "ms-playwright"),
+    ]
+    patterns = [
+        os.path.join("chromium-*", "chrome-win*", "chrome.exe"),
+        os.path.join("chromium-*", "chrome-mac*", "Chromium.app", "Contents", "MacOS", "Chromium"),
+        os.path.join("chromium-*", "chrome-linux*", "chrome"),
+    ]
+    candidates = []
+    for base in bases:
+        if not base:
+            continue
+        for pattern in patterns:
+            candidates.extend(_glob.glob(os.path.join(base, pattern)))
     if candidates:
         return sorted(candidates)[-1]
-    candidates = _glob.glob(os.path.join(os.path.expanduser("~"), ".cache", "ms-playwright", "chromium-*", "chrome-linux*", "chrome"))
-    return sorted(candidates)[-1] if candidates else "chromium"
+
+    for name in ("google-chrome", "google-chrome-stable", "chromium", "chromium-browser"):
+        path = shutil.which(name)
+        if path:
+            return path
+    for path in (
+        "/usr/bin/google-chrome",
+        "/usr/bin/google-chrome-stable",
+        "/usr/bin/chromium",
+        "/usr/bin/chromium-browser",
+        "/opt/google/chrome/chrome",
+        "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+        "/Applications/Chromium.app/Contents/MacOS/Chromium",
+    ):
+        if os.path.exists(path):
+            return path
+
+    return None
 
 
 async def _start_browser():
@@ -60,7 +99,7 @@ async def _start_browser():
 
     _playwright = await async_playwright().start()
     _browser = await _playwright.chromium.launch_persistent_context(
-        os.path.join(os.environ.get("TEMP", "/tmp"), "zsxq-mcp"),
+        os.path.join(tempfile.gettempdir(), "zsxq-mcp"),
         headless=True,
         executable_path=_find_chrome(),
         args=["--no-sandbox"],
